@@ -60,6 +60,7 @@ textarea:focus,.who input:focus{outline:3px solid var(--acc);outline-offset:1px;
 .btn:focus-visible,.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .dec{margin:14px 14px 16px;padding:14px;border-radius:14px;background:var(--bg)}
 .dec .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+[hidden]{display:none!important}
 .b-ok{background:var(--ok)}.b-fix{background:var(--fix)}
 .status{font-size:14px;margin:0 0 10px}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px}
@@ -84,7 +85,7 @@ Performance sustentável para líderes e equipes
 <div class="grid" id="grid"></div>
 <p class="gnote">Assim as capas aparecem no perfil, no recorte 4:5. O mais recente fica no canto superior esquerdo.</p>
 </section>
-<p class="intro">São 17 posts, de 08/12 a 28/01: carrosséis e reels. Passe pelas páginas, assista aos vídeos e leia as legendas. Nos reels que ainda vão ser gravados, aprove a capa e a legenda. Você pode comentar na mídia ou na legenda e, no fim de cada post, escolher entre aprovar ou enviar pra correção.</p>
+<p class="intro">São 17 posts, de 08/12 a 28/01: carrosséis e reels. 8 já estão aprovados e aparecem marcados; faltam 9. Passe pelas páginas, assista aos vídeos e leia as legendas. Nos reels que ainda vão ser gravados, aprove a capa e a legenda. Você pode comentar na mídia ou na legenda e, no fim de cada post, escolher entre aprovar ou enviar pra correção.</p>
 <div class="warn" id="warn">Os comentários ainda não estão ligados à planilha. A página funciona só pra visualização por enquanto.</div>
 
 <div class="who"><label for="nome">Seu nome (aparece em cada comentário e aprovação)</label>
@@ -113,7 +114,8 @@ function renderGrid(){
   const st=d?`<span class="st ${d.decisao==="aprovado"?"c-ok":"c-fix"}">${d.decisao==="aprovado"?"Aprovado":"Correção"}</span>`:"";
   return `<button class="tile" data-go="${p.id}" aria-label="Ver post ${i+1}: ${esc(p.t)}">${p.cover?`<img src="${p.cover}" alt="" loading="lazy">`:placeholder}<span class="n">${i+1}</span>${st}</button>`}).join("");
 }
-function ultimaDecisao(id){const d=LINHAS.filter(l=>l.post===id&&l.tipo==="decisao");return d[d.length-1]}
+const JA_APROVADOS=["3-perguntas","faz-sozinho","retrospectiva","equipe-lembrar","conversa-adiada","meta","perfil","delegar"];
+function ultimaDecisao(id){const d=LINHAS.filter(l=>l.post===id&&l.tipo==="decisao");return d[d.length-1]||(JA_APROVADOS.includes(id)?{decisao:"aprovado",nome:"Clênia",data:"",antes:1}:undefined)}
 function quando(iso){const d=new Date(iso);return isNaN(d)?"":d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
 
 document.getElementById("posts").innerHTML=P.map((p,i)=>`${i===0||P[i-1].mes!==p.mes?`<h2 class="mes">${esc(p.mes)}</h2>`:""}
@@ -127,7 +129,7 @@ ${p.video?"":`<div class="soon">${esc(p.note||"")}</div>`}</div>`}
 <section class="sec"><h3>Comentários na legenda</h3><ul class="list" data-l="${p.id}|legenda"></ul>
 <div class="row"><textarea rows="1" data-t="${p.id}|legenda" aria-label="Comentário na legenda do post ${i+1}" placeholder="Comentar a legenda"></textarea><button class="btn" data-send="${p.id}|legenda">Comentar</button></div><p class="msg" data-m="${p.id}|legenda"></p></section>
 <div class="dec"><p class="status" data-s="${p.id}"></p>
-<div class="btns"><button class="btn b-ok" data-ok="${p.id}">Aprovar o post</button><button class="btn b-fix" data-fixopen="${p.id}">Enviar pra correção</button></div>
+<div class="btns"${JA_APROVADOS.includes(p.id)?" hidden":""}><button class="btn b-ok" data-ok="${p.id}">Aprovar o post</button><button class="btn b-fix" data-fixopen="${p.id}">Enviar pra correção</button></div>
 <div class="fixbox" data-fb="${p.id}"><label class="m" for="fx-${p.id}">O que precisa ser corrigido?</label>
 <div class="row"><textarea id="fx-${p.id}" rows="2" data-t="${p.id}|post" placeholder="Descreva a correção"></textarea><button class="btn b-fix" data-fix="${p.id}">Enviar</button></div></div>
 <p class="msg" data-m="${p.id}|post"></p></div>
@@ -144,7 +146,7 @@ function renderAll(){
  });
  P.forEach(p=>{
   const d=ultimaDecisao(p.id),el=document.querySelector(`[data-s="${p.id}"]`);
-  el.innerHTML=d?`<span class="chip ${d.decisao==="aprovado"?"c-ok":"c-fix"}">${d.decisao==="aprovado"?"Aprovado":"Enviado pra correção"}</span> por <b>${esc(d.nome)}</b> em ${esc(quando(d.data))}${d.decisao!=="aprovado"&&d.texto?`<br><span class="m">${esc(d.texto)}</span>`:""}`:`<span class="chip c-none">Aguardando decisão</span>`;
+  el.innerHTML=d&&d.antes?`<span class="chip c-ok">Aprovado</span> pela Clênia antes desta prévia`:d?`<span class="chip ${d.decisao==="aprovado"?"c-ok":"c-fix"}">${d.decisao==="aprovado"?"Aprovado":"Enviado pra correção"}</span> por <b>${esc(d.nome)}</b> em ${esc(quando(d.data))}${d.decisao!=="aprovado"&&d.texto?`<br><span class="m">${esc(d.texto)}</span>`:""}`:`<span class="chip c-none">Aguardando decisão</span>`;
  });
  renderGrid();
 }
